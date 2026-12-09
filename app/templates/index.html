@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Student Database</title>
+        <meta name="description" content="COMP 3005 stuff">
+        <!-- <link rel="stylesheet" href="style.css"> -->
+    </head>
+    <body>
+    <h1>Fitness Club Management</h1>
+
+    <h2>Add Student</h2>
+
+    <form action="/add" method="POST">
+        <label>Name:</label>
+        <input type="text" name="name" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <button type="submit">Add Student</button>
+    </form>
+
+    <h2>All Students</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+        </tr>
+
+        {% for student in students %}
+        <tr>
+            <td>{{ student[0] }}</td>
+            <td>{{ student[1] }}</td>
+            <td>{{ student[2] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>
