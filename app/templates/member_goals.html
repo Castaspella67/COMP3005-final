@@ -1,0 +1,86 @@
+
+
+{% extends "member.html" %}
+{% block content %}
+    <section id="goals">
+        
+    <h1>My Fitness Goals</h1>
+
+    <h2>Add New Goal</h2>
+
+    <form method="POST" action="/member/goals">
+
+        <label>Goal Description:</label>
+        <input type="text"
+            name="goal_description"
+            placeholder="Example: Lose 5 kg"
+            required>
+
+        <label>Target Date:</label>
+        <input type="date" name="target_date">
+
+        <label>Status:</label>
+        <select name="goal_status">
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+        </select>
+
+        <button type="submit">Add Goal</button>
+
+    </form>
+
+    <hr>
+
+    <h2>My Goals</h2>
+
+    {% if goals %}
+
+    <table>
+
+        <tr>
+            <th>Goal</th>
+            <th>Target Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for goal in goals %}
+
+        <tr>
+
+            <td>{{ goal.goal_description }}</td>
+
+            <td>{{ goal.target_date or "Not specified" }}</td>
+
+            <td>{{ goal.goal_status }}</td>
+
+            <td>
+
+                <a href="/member/goals/edit/{{ goal.goal_id }}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                    action="/member/goals/delete/{{ goal.goal_id }}"
+                    style="display:inline;">
+
+                    <button type="submit">Delete</button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>You haven't created any fitness goals yet.</p>
+
+    {% endif %}
+
+    </section>
+{% endblock %}

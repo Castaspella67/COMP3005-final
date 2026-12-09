@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+    <section id="health_metrics">
+        <h1>Health History</h1>
+        <h2>Add New Measurement</h2>
+
+        <form method="POST" action="/member/health">
+
+            <label>Measurement Type:</label>
+            <select name="metric_type" required>
+                <option value="">Select Measurement</option>
+                <option value="Weight">Weight</option>
+                <option value="Height">Height</option>
+                <option value="Body Fat">Body Fat</option>
+                <option value="Resting Heart Rate">Resting Heart Rate</option>
+            </select>
+
+            <label>Value:</label>
+            <input type="number" name="metric_value"
+                step="0.01" min="0.01" required>
+
+            <label>Unit:</label>
+            <select name="unit" required>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="cm">Centimeters (cm)</option>
+                <option value="%">Percentage (%)</option>
+                <option value="bpm">Beats per minute (bpm)</option>
+            </select>
+
+            <label>Date Recorded:</label>
+            <input type="date" name="recorded_date" required>
+
+            <button type="submit">Add Measurement</button>
+
+        </form>
+
+        <hr>
+
+        <h2>Previous Measurements</h2>
+
+        {% if metrics %}
+
+        <table>
+            <tr>
+                <th>Measurement</th>
+                <th>Value</th>
+                <th>Date Recorded</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for metric in metrics %}
+            <tr>
+                <td>{{ metric.metric_type }}</td>
+                <td>{{ metric.metric_value }} {{ metric.unit }}</td>
+                <td>{{ metric.recorded_date }}</td>
+
+                <td>
+                    <a href="/member/health/edit/{{ metric.metric_id }}">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                        action="/member/health/delete/{{ metric.metric_id }}"
+                        style="display:inline;">
+
+                        <button type="submit">Delete</button>
+
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+            <p>No health measurements recorded.</p>
+        {% endif %}
+    </section>
+
+{% endblock %}
+
+
+    

@@ -3,8 +3,11 @@ from psycopg2.extras import RealDictCursor
 from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 
+# import member
+# # import
+
 #Connection
-def get_connection(database_name):
+def get_connection():
     return psycopg2.connect(
         host="localhost",
         port=5432,
@@ -24,7 +27,7 @@ app.secret_key = "ladnjasdjasbkdasbdhjkasbhjdasbd"
 def create_user(email, password, role):
     password_hash = generate_password_hash(password)
 
-    conn = get_connection("users")
+    conn = get_connection()
 
     try:
         with conn.cursor() as cur:
@@ -38,7 +41,7 @@ def create_user(email, password, role):
     except psycopg2.errors.UniqueViolation:
         conn.rollback()
         flash('An account with that email already exists')
-        return False, "An account with that email already exists"
+        return False
 
     except Exception:
         conn.rollback()
@@ -51,7 +54,7 @@ def create_user(email, password, role):
 
 
 def authenticate_user(email, password):
-    conn = get_connection("users")
+    conn = get_connection()
 
     try:
         with conn.cursor() as cur:
@@ -77,6 +80,143 @@ def authenticate_user(email, password):
         conn.close()
 
 # Home page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def role_check(role):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if session.get("role") != role:
+        return "Forbidden", 403
+
+@app.route("/member/health", methods=["GET", "POST"])
+def member_health():
+
+    role_check("member")
+    user_id = session["user_id"]
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cur:
+
+            if request.method == "POST":
+
+                metric_type = request.form["metric_type"]
+                metric_value = request.form["metric_value"]
+                unit = request.form["unit"]
+                recorded_date = request.form["recorded_date"]
+
+                cur.execute("""
+                    INSERT INTO healthmetric
+                    (user_id, metric_type, metric_value, unit, recorded_date)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (
+                    user_id,
+                    metric_type,
+                    metric_value,
+                    unit,
+                    recorded_date
+                ))
+
+                conn.commit()
+
+                flash("Health measurement recorded.")
+                return redirect("/member/health")
+
+            #Return regardless, since we want to show updated version
+            cur.execute("""
+                SELECT metric_id, metric_type, metric_value,
+                       unit, recorded_date
+                FROM healthmetric
+                WHERE user_id = %s
+                ORDER BY recorded_date DESC, metric_id DESC
+            """, (user_id,))
+
+            metrics = cur.fetchall()
+
+        return render_template(
+            "member_health.html",
+            metrics=metrics
+        )
+
+    finally:
+        conn.close()
+
+@app.route("/member/goals", methods=["GET", "POST"])
+def member_goals():
+    role_check("member")
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if session.get("role") != "member":
+        return "Forbidden", 403
+
+    user_id = session["user_id"]
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cur:
+
+            if request.method == "POST":
+
+                description = request.form["goal_description"]
+                target_date = request.form["target_date"] or None
+                status = request.form["goal_status"]
+
+                cur.execute("""
+                    INSERT INTO fitnessgoal
+                        (user_id, goal_description, target_date, goal_status)
+                    VALUES (%s, %s, %s, %s)
+                """, (user_id, description, target_date, status))
+
+                conn.commit()
+                flash("Fitness goal added successfully.")
+
+                return redirect("/member/goals")
+
+            cur.execute("""
+                SELECT *
+                FROM fitnessgoal
+                WHERE user_id = %s
+                ORDER BY target_date
+            """, (user_id,))
+
+            goals = cur.fetchall()
+
+        return render_template("member_goals.html", goals=goals)
+
+    finally:
+        conn.close()
+
+
+
+
+
+
+
+
+
+
+
+
 
 @app.route("/")
 def index():
